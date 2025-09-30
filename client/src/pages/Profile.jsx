@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react'; // 1. Import useEffect
 import axios from "axios";
 import { getToken, getUser, saveUserData } from '../utils/auth';
+import { toast } from 'react-toastify';
+
 
 const Profile = () => {
   const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
@@ -11,7 +13,21 @@ const Profile = () => {
         email: "",
     });
 
-    const user = getUser();
+    // 2. Use useEffect to set initial user data when the component loads
+    useEffect(() => {
+        const currentUser = getUser();
+        if (currentUser) {
+            setData({
+                name: currentUser.name || "",
+                email: currentUser.email || ""
+            });
+            // Show existing profile picture as initial preview
+            if (currentUser.profileImage && currentUser.profileImage.url) {
+                setPreview(currentUser.profileImage.url);
+            }
+        }
+    }, []); // Empty array means this effect runs only once on mount
+
     const handleOnChange = (e) => {
         setData(() => {
             return { ...data, [e.target.name]: e.target.value }
@@ -22,7 +38,7 @@ const Profile = () => {
         const selected = e.target.files[0]
         if (selected) {
             setFile(selected);
-            setPreview(URL.createObjectURL(selected)); // ✅ Show preview
+            setPreview(URL.createObjectURL(selected));
         }
     };
 
@@ -43,16 +59,23 @@ const Profile = () => {
                 Authorization: `Bearer ${token}`
             }
         }).then((res) => {
-            let updatedUser = res.data.user._doc;
-            console.log(updatedUser);
-
+            // Use the updated user data directly from the response
+            let updatedUser = res.data.user;
+            
             const oldToken = getToken();
-            console.log(oldToken);
-
+            
+            // Save updated user data to localStorage
             saveUserData(oldToken, updatedUser);
-            window.location.reload()
+            toast.success("Profile updated successfully!");
+            
+            // A short delay before reload to let the user see the toast
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+
         }).catch((err) => {
-            console.log(err)
+            console.log(err);
+            toast.error(err.response?.data?.message || "Failed to update profile.");
         })
     }
 

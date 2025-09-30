@@ -32,7 +32,7 @@ const SidebarLayout = () => {
     <div>
       <div className="flex justify-between items-center px-4">
         <h2 className="text-3xl font-bold text-white drop-shadow-md flex items-center gap-1">
-          FocusHub <BarChartRoundedIcon className="text-blue-300" />
+          TaskHive <BarChartRoundedIcon className="text-blue-300" />
         </h2>
         <button
           onClick={toggleSidebar}

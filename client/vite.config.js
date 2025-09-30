@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
-      "/api": "https://focushub-bd0d.onrender.com"
+      "/api": "https://TaskHive-bd0d.onrender.com"
     }
   }
 })
